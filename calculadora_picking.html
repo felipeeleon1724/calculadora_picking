@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Productividad Picking</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; color: #333; }
+    h1 { text-align: center; color: #444; }
+    .contenedor { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .seccion { margin-bottom: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; }
+    button { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 15px; }
+    button:hover { background: #45a049; }
+    .resultado { background: #f0f0f0; padding: 10px; margin-top: 10px; border-radius: 6px; }
+    .verde { color: green; font-weight: bold; }
+    .rojo { color: red; font-weight: bold; }
+    .icono { width: 16px; vertical-align: middle; margin-right: 5px; }
+    .nota { text-align: center; margin-top: 20px; font-style: italic; color: #777; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <h1>Calculadora de Productividad Picking</h1>
+
+    <div class="seccion">
+      <h2>Configuración del Turno</h2>
+      <label>Personas Old (100%): <input type="number" id="old" value="0"></label>
+      <label>Personas New: <input type="number" id="new" value="0"></label>
+      <label>% Productividad New: <input type="number" id="pctNew" value="80"></label>
+      <label>Labor Share: <input type="number" id="labor" value="0"></label>
+    </div>
+
+    <div class="seccion">
+      <h2>Producción</h2>
+      <label>Piezas deseadas por hora: <input type="number" id="piezasDeseadas" value="100"></label>
+      <label>Producción real por hora: <input type="number" id="produccionReal" value="0"></label>
+      <label>Área: 
+        <select id="area">
+          <option value="Mezanine">Mezanine</option>
+          <option value="RK">RK</option>
+        </select>
+      </label>
+      <label>Pérdida de piezas en el proceso: <input type="number" id="perdida" value="0"></label>
+    </div>
+
+    <div class="seccion">
+      <h2>Configuración de Desviación</h2>
+      <label>Desviación permitida (%): <input type="range" id="desviacion" min="0" max="10" value="4" oninput="document.getElementById('desviacionValor').innerText=this.value + '%'"> 
+      <span id="desviacionValor">4%</span></label>
+    </div>
+
+    <div class="seccion">
+      <button onclick="calcular()">Calcular</button>
+      <div class="resultado" id="resultado"></div>
+    </div>
+
+    <p class="nota">Lo mejor está por llegar 🚀</p>
+  </div>
+
+  <script>
+    function calcular() {
+      const old = parseInt(document.getElementById('old').value) || 0;
+      const newP = parseInt(document.getElementById('new').value) || 0;
+      const pctNew = parseFloat(document.getElementById('pctNew').value) || 0;
+      const labor = parseInt(document.getElementById('labor').value) || 0;
+      const piezasDeseadas = parseInt(document.getElementById('piezasDeseadas').value) || 0;
+      const produccionReal = parseInt(document.getElementById('produccionReal').value) || 0;
+      const perdida = parseInt(document.getElementById('perdida').value) || 0;
+      const desviacion = parseFloat(document.getElementById('desviacion').value) || 4;
+
+      const capacidadEsperada = (old * 1 + newP * (pctNew / 100) + labor * 1) * piezasDeseadas;
+      const totalDeseadas = piezasDeseadas + perdida;
+      const diferencia = produccionReal - capacidadEsperada;
+      const porcentajeCumplido = (produccionReal / capacidadEsperada) * 100;
+      const cumple = porcentajeCumplido >= (100 - desviacion);
+
+      let sugerencia = "";
+      if (produccionReal < capacidadEsperada) {
+        const deficit = capacidadEsperada - produccionReal;
+        const personasNecesarias = Math.ceil(deficit / piezasDeseadas);
+        sugerencia = "<br><strong>Sugerencia:</strong> Agregar " + personasNecesarias + " persona(s) para solventar la pérdida.";
+      }
+
+      document.getElementById('resultado').innerHTML = `
+        <p>Capacidad esperada: <strong>${capacidadEsperada}</strong> piezas/hora</p>
+        <p>Producción real: <strong>${produccionReal}</strong> piezas/hora</p>
+        <p>Diferencia: <strong>${diferencia}</strong> piezas/hora</p>
+        <p>Porcentaje cumplido: <strong class="${cumple ? 'verde' : 'rojo'}">${porcentajeCumplido.toFixed(2)}%</strong></p>
+        ${sugerencia}
+      `;
+    }
+  </script>
+</body>
+</html>
